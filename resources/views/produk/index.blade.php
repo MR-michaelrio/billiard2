@@ -34,15 +34,26 @@
     .sc-pay{ display:flex; gap:10px; padding:16px 20px; }
     .sc-pay .btn{ flex:1; padding:12px 0; border-radius:12px; font-weight:700; }
     .sc-empty{ grid-column:1/-1; text-align:center; color:var(--nx-muted); padding:40px 0; }
+
+    .shop-search{ position:relative; margin-bottom:16px; }
+    .shop-search i{ position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:14px; pointer-events:none; }
+    .shop-search input{ width:100%; border:1px solid var(--nx-line); border-radius:12px; padding:12px 14px 12px 42px; font-size:14px; background:#fff; color:#1f2430; }
+    .shop-search input:focus{ outline:none; border-color:var(--nx-accent); box-shadow:0 0 0 3px rgba(99,102,241,.15); }
+    .sp-card[hidden]{ display:none; }
+    .shop-noresult{ grid-column:1/-1; text-align:center; color:var(--nx-muted); padding:40px 0; display:none; }
 </style>
 
 <div class="shop-wrap">
     <!-- Katalog produk -->
     <div class="shop-catalog">
+        <div class="shop-search">
+            <i class="fas fa-search"></i>
+            <input type="text" id="shop-search-input" placeholder="Cari produk…" autocomplete="off">
+        </div>
         <div class="shop-grid">
             @php $thumbs = ['#eef0ff','#dcfce7','#fef3c7','#fce7f3','#e0f2fe','#ffedd5','#ede9fe','#fee2e2']; @endphp
             @forelse($products as $i => $product)
-                <div class="sp-card">
+                <div class="sp-card" data-search="{{ strtolower($product['nama_produk']) }}">
                     <div class="sp-thumb" style="background:{{ $thumbs[$i % count($thumbs)] }}">
                         <i class="fas fa-box"></i>
                     </div>
@@ -57,6 +68,7 @@
             @empty
                 <div class="sc-empty">Belum ada produk.</div>
             @endforelse
+            <div class="shop-noresult" id="shop-noresult">Produk tidak ditemukan.</div>
         </div>
     </div>
 
@@ -281,6 +293,23 @@
                 updateCart();
             }
         });
+
+        // --- Cari produk (filter katalog) ---
+        const searchInput = document.getElementById('shop-search-input');
+        if (searchInput) {
+            const cards = document.querySelectorAll('.sp-card');
+            const noResult = document.getElementById('shop-noresult');
+            searchInput.addEventListener('input', function () {
+                const q = this.value.trim().toLowerCase();
+                let visible = 0;
+                cards.forEach(card => {
+                    const match = card.getAttribute('data-search').indexOf(q) !== -1;
+                    card.hidden = !match;
+                    if (match) visible++;
+                });
+                if (noResult) noResult.style.display = (visible === 0) ? 'block' : 'none';
+            });
+        }
     });
 </script>
 @endsection
