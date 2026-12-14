@@ -16,6 +16,10 @@
                 @csrf
                 <div class="card-body">
                     <div class="form-group">
+                        <label for="nama">Nama Paket</label>
+                        <input type="text" class="form-control" id="nama" name="nama" value="{{ old('nama') }}" placeholder="mis. Paket Hemat 1 Jam" required>
+                    </div>
+                    <div class="form-group">
                         <label for="jam">Jam</label>
                         <input type="text" class="form-control" id="jam" name="jam" value="{{ old('jam') }}" placeholder="mis. 01:00:00" required>
                     </div>

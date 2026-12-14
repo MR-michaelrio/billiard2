@@ -14,6 +14,7 @@
                 <table id="example1" class="table table-bordered table-striped table-hover">
                     <thead>
                         <tr>
+                            <th>Nama Paket</th>
                             <th>Jam</th>
                             <th class="text-right">Harga</th>
                             <th class="text-center" style="width:120px;">Aksi</th>
@@ -22,6 +23,7 @@
                     <tbody>
                     @forelse($paket as $p)
                         <tr>
+                            <td>{{ $p->nama ?? '-' }}</td>
                             <td>{{ $p->jam }}</td>
                             <td class="text-right">Rp {{ number_format($p->harga, 0, ',', '.') }}</td>
                             <td class="text-center text-nowrap">
@@ -37,11 +39,12 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="3" class="text-center text-muted py-4">Belum ada paket.</td></tr>
+                        <tr><td colspan="4" class="text-center text-muted py-4">Belum ada paket.</td></tr>
                     @endforelse
                     </tbody>
                     <tfoot>
                         <tr>
+                            <th>Nama Paket</th>
                             <th>Jam</th>
                             <th class="text-right">Harga</th>
                             <th class="text-center">Aksi</th>

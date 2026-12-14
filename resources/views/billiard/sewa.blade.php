@@ -14,8 +14,9 @@
     .pk-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
     .pk{ cursor:pointer; border:1.5px solid var(--nx-line); border-radius:14px; padding:16px 14px; text-align:center; transition:all .15s; background:#fff; position:relative; }
     .pk:hover{ border-color:#c7cbf5; background:#fafaff; }
+    .pk .nama{ font-size:15.5px; font-weight:800; color:#1f2430; line-height:1.2; }
     .pk .jam{ font-size:18px; font-weight:800; color:#1f2430; }
-    .pk .lbl{ font-size:11.5px; color:var(--nx-muted); margin-top:1px; }
+    .pk .lbl{ font-size:11.5px; color:var(--nx-muted); margin-top:3px; }
     .pk .harga{ font-size:14px; font-weight:800; color:var(--nx-accent); margin-top:9px; }
     .pk.sel{ border-color:var(--nx-accent); background:linear-gradient(180deg,#f5f3ff,#eef0ff); box-shadow:0 8px 18px rgba(99,102,241,.18); }
     .pk.sel::after{ content:'\f00c'; font-family:'Font Awesome 5 Free'; font-weight:900; position:absolute; top:8px; right:10px; color:var(--nx-accent); font-size:12px; }
@@ -59,8 +60,8 @@
                             $lbl = trim(($ph ? $ph.' jam ' : '').($pm ? $pm.' mnt' : '')) ?: $p->jam;
                         @endphp
                         <div class="pk" data-id="{{ $p->id_paket }}">
-                            <div class="jam">{{ $lbl }}</div>
-                            <div class="lbl">{{ $p->jam }}</div>
+                            <div class="nama">{{ $p->nama ?? $lbl }}</div>
+                            <div class="lbl">{{ $lbl }} &middot; {{ $p->jam }}</div>
                             <div class="harga">Rp {{ number_format($p->harga, 0, ',', '.') }}</div>
                         </div>
                     @endforeach

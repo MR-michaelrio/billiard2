@@ -10,5 +10,5 @@ class Paket extends Model
     use HasFactory;
     protected $table = 'paket';
     protected $primaryKey = 'id_paket';
-    protected $fillable = ['id_paket', 'jam', 'harga'];
+    protected $fillable = ['id_paket', 'nama', 'jam', 'harga'];
 }

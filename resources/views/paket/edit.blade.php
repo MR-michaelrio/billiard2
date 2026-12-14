@@ -17,6 +17,10 @@
                 @csrf
                 <div class="card-body">
                     <div class="form-group">
+                        <label for="nama">Nama Paket</label>
+                        <input type="text" class="form-control" id="nama" value="{{ old('nama', $paket->nama) }}" name="nama" required>
+                    </div>
+                    <div class="form-group">
                         <label for="jam">Jam</label>
                         <input type="text" class="form-control" id="jam" value="{{ old('jam', $paket->jam) }}" name="jam" required>
                     </div>
