@@ -21,7 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role'
+        'role',
+        'menu_access',
     ];
 
     /**
@@ -44,6 +45,40 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'menu_access' => 'array',
         ];
+    }
+
+    /**
+     * Apakah user boleh melihat menu dengan key tertentu.
+     *
+     * - Admin selalu boleh melihat semua menu.
+     * - menu_access null (belum pernah diatur) = boleh lihat semua (default).
+     * - menu_access array = hanya key yang terdaftar yang boleh dilihat
+     *   (array kosong berarti tidak melihat menu operasional apa pun).
+     */
+    public function canSeeMenu(string $key): bool
+    {
+        if ($this->role === 'admin') {
+            return true;
+        }
+
+        if (is_null($this->menu_access)) {
+            return true;
+        }
+
+        return in_array($key, $this->menu_access, true);
+    }
+
+    /**
+     * Daftar key menu yang diizinkan untuk user ini (untuk pre-check di UI admin).
+     */
+    public function allowedMenuKeys(): array
+    {
+        if (is_null($this->menu_access)) {
+            return array_keys(config('menu.items', []));
+        }
+
+        return $this->menu_access;
     }
 }

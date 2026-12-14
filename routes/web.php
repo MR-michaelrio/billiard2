@@ -8,6 +8,9 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\HargaController;
 use App\Http\Controllers\PaketController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SettingController;
 
 use App\Models\RentalInvoice;
 use App\Models\Rental;
@@ -101,4 +104,18 @@ Route::middleware(['auth'])->group(function () {
 
     //paket
     Route::resource('paket', PaketController::class);
+
+    //kelola akses menu user (hanya admin, dicek di controller)
+    Route::get('/kelola-akses', [UserController::class, 'index'])->name('users.access');
+    Route::post('/kelola-akses', [UserController::class, 'store'])->name('users.store');
+    Route::put('/kelola-akses/{id}', [UserController::class, 'update'])->name('users.access.update');
+
+    //kelola role (hanya admin, dicek di controller)
+    Route::get('/role', [RoleController::class, 'index'])->name('roles.index');
+    Route::post('/role', [RoleController::class, 'store'])->name('roles.store');
+    Route::delete('/role/{id}', [RoleController::class, 'destroy'])->name('roles.destroy');
+
+    //pengaturan umum (hanya admin, dicek di controller)
+    Route::get('/pengaturan', [SettingController::class, 'index'])->name('settings.index');
+    Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
 });

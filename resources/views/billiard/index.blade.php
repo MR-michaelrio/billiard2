@@ -58,10 +58,8 @@
     <div class="row">
         <div class="col">
             <div class="row">
-                @for ($i = 0; $i < 12; $i++)
+                @foreach($meja_rental as $mi)
                     <div class="col-2 col-lg-3">
-                        @foreach($meja_rental as $index => $mi)
-                            @if($index == $i)
                                 <div class="card">
                                     <a href="#" class="menu-link" 
                                        data-nomor-meja="{{ $mi['nomor_meja'] }}" 
@@ -90,10 +88,8 @@
                                         </div>
                                     </a>
                                 </div>
-                            @endif
-                        @endforeach
                     </div>
-                @endfor
+                @endforeach
             </div>
         </div>
     </div>
