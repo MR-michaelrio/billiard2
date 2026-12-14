@@ -57,21 +57,22 @@ body.nx-body{
 
 .nx-navlabel{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#6a6f8c; margin:16px 10px 8px; }
 .nx-nav{ list-style:none; margin:0; padding:0; }
-.nx-nav a{
+.nx-body .nx-sidebar .nx-nav a{
   display:flex; align-items:center; gap:13px;
   padding:11px 14px; border-radius:11px;
-  color:#b9bed4; text-decoration:none;
+  color:#d6dae3; text-decoration:none;
   font-size:14.5px; font-weight:500; margin-bottom:3px;
 }
-.nx-nav a:hover{ background:rgba(255,255,255,.06); color:#fff; }
-.nx-nav a i{ font-size:19px; width:22px; text-align:center; color:#9398b8; }
-.nx-nav a .material-symbols-outlined{ font-size:21px; }
-.nx-nav a.active{
+.nx-body .nx-sidebar .nx-nav a:hover{ background:rgba(255,255,255,.06); color:#fff; }
+.nx-body .nx-sidebar .nx-nav a i{ font-size:19px; width:22px; text-align:center; color:#aab0c0; }
+.nx-sidebar .nx-nav a .material-symbols-outlined{ font-size:21px; }
+.nx-sidebar .nx-nav a.active{
   background:linear-gradient(90deg,var(--nx-accent),#7c6ff2);
   color:#fff;
   box-shadow:0 8px 18px rgba(99,102,241,.4);
 }
-.nx-nav a.active i{ color:#fff; }
+.nx-sidebar .nx-nav a.active i{ color:#fff; }
+.nx-sidebar .nx-nav a.active:hover{ color:#fff; }
 
 .nx-userbox{
   margin-top:auto;
