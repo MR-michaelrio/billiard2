@@ -1,4 +1,5 @@
 @extends('layout.main')
+@section('page_title', 'Pembayaran')
 @section('content')
 <div class="row">
     <div class="col-12">

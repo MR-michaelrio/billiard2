@@ -1,97 +1,135 @@
 @extends('layout.main')
+@section('page_title', 'Meja')
 @section('content')
 <style>
+    .meja-link{ text-decoration:none; display:block; color:inherit; }
+    .meja-link:hover .card{ transform:translateY(-3px); box-shadow:0 12px 26px rgba(16,24,40,.1); }
+    .meja-link .card{ transition:.15s; border-radius:18px; overflow:hidden; margin-bottom:22px; position:relative; }
+    .meja-link .card::before{ content:''; position:absolute; top:0; left:0; right:0; height:5px; z-index:2; }
+    .meja-link .card.st-green::before{ background:#10b981; }
+    .meja-link .card.st-amber::before{ background:#f59e0b; }
+    .meja-link .card.st-red::before{ background:#ef4444; }
+    .meja-link .card-body{ padding:18px; }
+
+    .meja-head{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px; }
+    .meja-no{ font-size:18px; font-weight:800; color:#0f172a; line-height:1.1; }
+    .meja-type{ font-size:12px; color:#7b8395; font-weight:500; margin-top:2px; }
+    .meja-pill{ font-size:10.5px; font-weight:800; padding:5px 10px; border-radius:20px; letter-spacing:.02em; white-space:nowrap; }
+    .pill-green{ background:#dcfce7; color:#15803d; }
+    .pill-amber{ background:#fef3c7; color:#b45309; }
+    .pill-red{ background:#fee2e2; color:#b91c1c; }
+
+    /* "felt" meja + timer */
     .meja {
-        color: black;
-        width: 100%;
-        height: 100px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        font-size: 24px;
-        font-weight: bold;
+        color:#fff;
+        width:100%;
+        min-height:96px;
+        border-radius:14px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+        box-shadow:inset 0 1px 8px rgba(0,0,0,.14);
     }
-
-    .meja-green {
-        background-color: #72fc89;
-    }
-
-    .meja-yellow {
-        background-color: #ffd666;
-    }
-
-    .meja-red {
-        background-color: #ff6666;
-    }
+    .meja-green  { background:linear-gradient(135deg,#34d399,#10b981); }
+    .meja-yellow { background:linear-gradient(135deg,#fbbf24,#f59e0b); }
+    .meja-red    { background:linear-gradient(135deg,#fb7185,#ef4444); }
 
     .countdown, .stopwatch {
-        font-weight: bold;
-        color: red;
-        text-align: center;
-        font-size: 24px;
+        font-weight:800;
+        color:#fff;
+        font-size:27px;
+        letter-spacing:1px;
+        font-variant-numeric:tabular-nums;
+        text-shadow:0 1px 3px rgba(0,0,0,.25);
     }
 
-    .card {
-        margin-bottom: 20px;
-    }
+    .meja-info{ display:flex; justify-content:space-between; align-items:center; font-size:12.5px; margin-top:14px; }
+    .meja-info span{ color:#7b8395; }
+    .meja-info b{ color:#0f172a; font-weight:700; text-transform:capitalize; }
 
-    .divider {
-        height: 20px;
-        background-color: black;
-        margin: 20px 0;
+    .meja-btn{
+        margin-top:14px; text-align:center; font-size:13.5px; font-weight:700;
+        padding:11px 0; border-radius:11px; color:#fff;
+        background:linear-gradient(135deg,#6366f1,#8b5cf6);
+        box-shadow:0 8px 16px rgba(99,102,241,.3);
     }
+    .meja-btn.btn-idle{ background:#f1f3f9; color:#4f46e5; box-shadow:none; }
 
+    .divider { height:20px; background-color:#000; margin:20px 0; }
     .kasir {
-        writing-mode: vertical-rl;
-        text-align: center;
-        background-color: #5f5f5f;
-        color: white;
-        padding: 20px;
-        font-size: 24px;
-        padding:100px 10px;
-        justify-content: center;
+        writing-mode: vertical-rl; text-align:center; background-color:#5f5f5f;
+        color:#fff; padding:100px 10px; font-size:24px; justify-content:center;
     }
 </style>
 
 <div class="container-fluid">
     <div class="row">
-        <div class="col">
-            <div class="row">
-                @foreach($meja_rental as $mi)
-                    <div class="col-2 col-lg-3">
-                                <div class="card">
-                                    <a href="#" class="menu-link" 
-                                       data-nomor-meja="{{ $mi['nomor_meja'] }}" 
-                                       data-status="{{ $mi['status'] ?? 'kosong' }}">
-                                        <div class="card-body">
-                                            <div class="meja {{ $mi['status'] === 'lanjut' ? 'meja-yellow' : ($mi['waktu_akhir'] ? 'meja-yellow' : 'meja-green') }}" 
-                                                 data-end-time="{{ $mi['waktu_akhir'] }}" 
-                                                 data-start-time="{{ $mi['waktu_mulai'] }}" 
-                                                 data-nomor-meja="{{ $mi['nomor_meja'] }}">
-                                                Meja {{ $mi['nomor_meja'] }}
-                                            </div>
-                                            <div class="{{ in_array($mi['status'], ['lanjut','tambahanlanjut']) ? 'stopwatch' : 'countdown' }}" 
-                                                 data-status="{{ $mi['status'] ?? 'kosong' }}">
-                                                @if($mi['status'] === 'lanjut' || $mi['status'] === 'tambahanlanjut')
-                                                    00:00:00
-                                                @elseif($mi['status'] === 'tambahan')
-                                                    {{ $mi['waktu_akhir'] ?? 'N/A' }}
-                                                @elseif($mi['status'] === 'selesai')
-                                                    00:00:00
-                                                @elseif(empty($mi['status']) || $mi['status'] === 'kosong')
-                                                    {{ $mi['waktu_akhir'] ?? 'N/A' }}
-                                                @else
-                                                    N/A
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </a>
+        @foreach($meja_rental as $mi)
+            @php
+                $st = $mi['status'] ?? 'kosong';
+                if (in_array($st, ['lanjut','tambahanlanjut','baru','tambahan'])) { $pill='BERJALAN'; $pillClass='pill-amber'; $stClass='st-amber'; }
+                elseif ($st === 'selesai') { $pill='WAKTU HABIS'; $pillClass='pill-red'; $stClass='st-red'; }
+                else { $pill='KOSONG'; $pillClass='pill-green'; $stClass='st-green'; }
+                $isIdle = ($pill === 'KOSONG');
+            @endphp
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="#" class="menu-link meja-link"
+                   data-nomor-meja="{{ $mi['nomor_meja'] }}"
+                   data-status="{{ $st }}">
+                    <div class="card {{ $stClass }}">
+                        <div class="card-body">
+                            <div class="meja-head">
+                                <div>
+                                    <div class="meja-no">Meja {{ $mi['nomor_meja'] }}</div>
+                                    <div class="meja-type">Meja billiard</div>
                                 </div>
+                                <span class="meja-pill {{ $pillClass }}">{{ $pill }}</span>
+                            </div>
+
+                            <div class="meja {{ $st === 'lanjut' ? 'meja-yellow' : ($mi['waktu_akhir'] ? 'meja-yellow' : 'meja-green') }}"
+                                 data-end-time="{{ $mi['waktu_akhir'] }}"
+                                 data-start-time="{{ $mi['waktu_mulai'] }}"
+                                 data-nomor-meja="{{ $mi['nomor_meja'] }}">
+                                <div class="{{ in_array($mi['status'], ['lanjut','tambahanlanjut']) ? 'stopwatch' : 'countdown' }}"
+                                     data-status="{{ $st }}">
+                                    @if($mi['status'] === 'lanjut' || $mi['status'] === 'tambahanlanjut')
+                                        00:00:00
+                                    @elseif($mi['status'] === 'tambahan')
+                                        {{ $mi['waktu_akhir'] ?? 'Siap' }}
+                                    @elseif($mi['status'] === 'selesai')
+                                        00:00:00
+                                    @elseif(empty($mi['status']) || $mi['status'] === 'kosong')
+                                        Siap
+                                    @else
+                                        Siap
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if(!empty($mi['pelanggan']))
+                                <div class="meja-info">
+                                    <span>Pelanggan</span>
+                                    <b>{{ $mi['pelanggan'] }}</b>
+                                </div>
+                            @endif
+                            <div class="meja-info">
+                                <span>Tarif</span>
+                                <b>Rp {{ number_format($tarif_jam ?? 0, 0, ',', '.') }}/jam</b>
+                            </div>
+                            <div class="meja-info">
+                                <span>Status</span>
+                                <b>{{ $st }}</b>
+                            </div>
+
+                            <div class="meja-btn {{ $isIdle ? 'btn-idle' : '' }}">
+                                {{ $isIdle ? 'Mulai Sewa' : 'Kelola Meja' }}
+                            </div>
+                        </div>
                     </div>
-                @endforeach
+                </a>
             </div>
-        </div>
+        @endforeach
     </div>
 </div>
 
@@ -229,7 +267,7 @@
                     break;
 
                 default:
-                    element.innerHTML = "N/A";
+                    element.innerHTML = "Siap";
                     meja.classList.add('meja-green');
             }
         });

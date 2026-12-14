@@ -241,21 +241,32 @@ class BilliardController extends Controller
     public function index()
     {
         $meja = Meja::all();
-        $rental = Rental::all();
-    
+
+        // Tarif per jam diturunkan dari harga per-menit (data asli: harga_rental 'menit').
+        $hargaMenit = optional(\App\Models\HargaRental::where('jenis', 'menit')->first())->harga ?? 0;
+        $tarif_jam = $hargaMenit * 60;
+
         $meja_rental = $meja->map(function($m) {
             $invoice = Rental::where('no_meja', $m->nomor)
                 ->latest('created_at') // atau latest('id')
                 ->first();
-        
+
+            // Nama pelanggan hanya ada jika id_player terhubung ke member.
+            $pelanggan = null;
+            if ($invoice && $invoice->id_player && $invoice->id_player !== '0') {
+                $mem = \App\Models\Member::where('id_member', $invoice->id_player)->first();
+                $pelanggan = $mem ? $mem->nama : 'Umum';
+            }
+
             return [
                 'nomor_meja' => $m->nomor,
                 'waktu_mulai'=> $invoice && $invoice->waktu_mulai ? $invoice->waktu_mulai->format('Y-m-d H:i:s') : null,
                 'waktu_akhir' => $invoice && $invoice->waktu_akhir ? $invoice->waktu_akhir->format('Y-m-d H:i:s') : null,
-                'status' => $invoice ? $invoice->status : null
+                'status' => $invoice ? $invoice->status : null,
+                'pelanggan' => $pelanggan,
             ];
         });
-        return view('billiard.index', compact('meja_rental'));
+        return view('billiard.index', compact('meja_rental', 'tarif_jam'));
     }
     
     public function create()
@@ -752,6 +763,97 @@ class BilliardController extends Controller
         $invoices = Invoice::with('rentalinvoice')->get();
         // return $invoices;
         return view('invoice.rekap',compact('invoices'));
+    }
+
+    /**
+     * Halaman Laporan gabungan (menggantikan Rekap Produk/Table/Seluruh).
+     * Semua angka diambil dari data nyata tabel `invoice` + relasinya.
+     */
+    public function laporan(Request $request)
+    {
+        return view('invoice.laporan', $this->buildLaporanData($request));
+    }
+
+    /**
+     * Versi siap-cetak (print to PDF via browser) dari Laporan.
+     * Memakai data yang sama, tapi layout khusus A4 tanpa sidebar.
+     */
+    public function laporanPdf(Request $request)
+    {
+        return view('invoice.laporan-pdf', $this->buildLaporanData($request));
+    }
+
+    /**
+     * Bangun semua data Laporan. Mendukung filter rentang tanggal
+     * lewat query ?dari=YYYY-MM-DD&sampai=YYYY-MM-DD (opsional).
+     * Semua angka diambil dari data nyata tabel `invoice` + relasinya.
+     */
+    private function buildLaporanData(Request $request): array
+    {
+        $dari   = $request->query('dari');
+        $sampai = $request->query('sampai');
+
+        $applyRange = function ($q) use ($dari, $sampai) {
+            if ($dari)   $q->whereDate('created_at', '>=', $dari);
+            if ($sampai) $q->whereDate('created_at', '<=', $sampai);
+            return $q;
+        };
+
+        $invoices = $applyRange(Invoice::with('rentalinvoice'))->latest()->get();
+
+        $totalMeja       = (float) $invoices->sum('harga_table');
+        $totalProduk     = (float) $invoices->sum('harga_cafe');
+        $totalTransaksi  = $invoices->count();
+        $totalPendapatan = $totalMeja + $totalProduk;
+
+        // Pendapatan 7 hari terakhir (abaikan filter, selalu tren terbaru)
+        $chartLabels = [];
+        $chartData   = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $d   = Carbon::today()->subDays($i);
+            $sum = (float) Invoice::whereDate('created_at', $d->toDateString())->sum('harga_table')
+                 + (float) Invoice::whereDate('created_at', $d->toDateString())->sum('harga_cafe');
+            $chartLabels[] = $d->format('D');
+            $chartData[]   = $sum;
+        }
+
+        // Produk terlaris (ikut filter tanggal lewat relasi order)
+        $topProducts = \App\Models\OrderItem::select('product_name')
+            ->selectRaw('SUM(quantity) as qty')
+            ->selectRaw('SUM(price * quantity) as total')
+            ->when($dari || $sampai, function ($q) use ($dari, $sampai) {
+                $q->whereHas('order', function ($o) use ($dari, $sampai) {
+                    if ($dari)   $o->whereDate('created_at', '>=', $dari);
+                    if ($sampai) $o->whereDate('created_at', '<=', $sampai);
+                });
+            })
+            ->groupBy('product_name')
+            ->orderByDesc('qty')
+            ->limit(5)
+            ->get();
+
+        // Detail PENJUALAN MEJA: invoice yang punya pendapatan meja.
+        $mejaTransaksi  = $invoices->filter(fn ($i) => (float) $i->harga_table > 0)->values();
+        $mejaCount      = $mejaTransaksi->count();
+
+        // Detail PENJUALAN PRODUK: tiap item produk yang terjual (ikut filter tanggal).
+        $produkItems = \App\Models\OrderItem::with('order')
+            ->when($dari || $sampai, function ($q) use ($dari, $sampai) {
+                $q->whereHas('order', function ($o) use ($dari, $sampai) {
+                    if ($dari)   $o->whereDate('created_at', '>=', $dari);
+                    if ($sampai) $o->whereDate('created_at', '<=', $sampai);
+                });
+            })
+            ->orderByDesc('id')
+            ->get();
+        $produkQtyTotal = (int) $produkItems->sum('quantity');
+        $produkSubtotal = (float) $produkItems->sum(fn ($it) => (float) $it->price * (int) $it->quantity);
+
+        return compact(
+            'invoices','totalMeja','totalProduk','totalTransaksi','totalPendapatan',
+            'chartLabels','chartData','topProducts','dari','sampai',
+            'mejaTransaksi','mejaCount','produkItems','produkQtyTotal','produkSubtotal'
+        );
     }
 
     public function showrekap(string $id)

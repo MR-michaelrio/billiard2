@@ -1,4 +1,5 @@
 @extends('layout.main')
+@section('page_title', 'Kelola Akses Menu')
 @section('content')
 
 <div class="row">

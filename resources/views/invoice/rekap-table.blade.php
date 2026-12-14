@@ -1,4 +1,5 @@
 @extends('layout.main')
+@section('page_title', 'Rekap Table')
 @section('content')
 
 <div class="row">

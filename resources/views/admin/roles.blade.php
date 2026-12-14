@@ -1,4 +1,5 @@
 @extends('layout.main')
+@section('page_title', 'Role')
 @section('content')
 
 <div class="row">

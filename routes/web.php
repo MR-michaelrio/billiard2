@@ -35,7 +35,32 @@ Route::middleware(['auth'])->group(function () {
         $member = Member::all()->count();
         $nonmember = NonMember::all()->count();
 
-        return view('index',compact('today_order','member','nonmember'));
+        // Pendapatan hari ini (invoice gabungan: meja + cafe)
+        $revenueToday = (float) \App\Models\Invoice::whereDate('created_at',$todayDate)->sum('harga_table')
+                      + (float) \App\Models\Invoice::whereDate('created_at',$todayDate)->sum('harga_cafe');
+
+        // Pendapatan 7 hari terakhir
+        $chartLabels = [];
+        $chartData = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $d = Carbon::today()->subDays($i);
+            $sum = (float) \App\Models\Invoice::whereDate('created_at',$d->toDateString())->sum('harga_table')
+                 + (float) \App\Models\Invoice::whereDate('created_at',$d->toDateString())->sum('harga_cafe');
+            $chartLabels[] = $d->format('D');
+            $chartData[]   = $sum;
+        }
+
+        // Komposisi pendapatan (meja vs produk)
+        $sumTable = (float) \App\Models\Invoice::sum('harga_table');
+        $sumCafe  = (float) \App\Models\Invoice::sum('harga_cafe');
+
+        // Transaksi terbaru
+        $recentTx = \App\Models\Invoice::latest()->limit(5)->get();
+
+        return view('index', compact(
+            'today_order','member','nonmember',
+            'revenueToday','chartLabels','chartData','sumTable','sumCafe','recentTx'
+        ));
     })->name("index");
 
     Route::post('/delete-item/{id}', [ProdukController::class, 'deleteitem'])->name('deleteitem');
@@ -95,6 +120,8 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('invoice/rekap', [BilliardController::class, 'rekapinvoice'])->name('bl.rekap');
+    Route::get('/laporan', [BilliardController::class, 'laporan'])->name('laporan.index');
+    Route::get('/laporan/pdf', [BilliardController::class, 'laporanPdf'])->name('laporan.pdf');
     Route::get('invoice/showrekap/{id}', [BilliardController::class, 'showrekap'])->name('bl.showrekap');
     //member
     Route::resource('member', MemberController::class);

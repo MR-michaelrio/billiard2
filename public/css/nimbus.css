@@ -1,0 +1,305 @@
+/* ============================================================
+   Nimbus — tema layout (menggantikan tampilan shell AdminLTE)
+   Semua kelas diberi awalan .nx- agar tidak bentrok dengan
+   AdminLTE/Bootstrap yang masih dimuat untuk komponen halaman.
+   ============================================================ */
+
+:root{
+  --nx-accent:#6366f1;
+  --nx-accent2:#8b5cf6;
+  --nx-bg:#f4f5f9;
+  --nx-card:#ffffff;
+  --nx-text:#0f172a;
+  --nx-muted:#7b8395;
+  --nx-line:#edeef3;
+  --nx-green:#10b981;
+  --nx-amber:#f59e0b;
+  --nx-red:#ef4444;
+  --nx-blue:#0ea5e9;
+  --nx-sidebar-w:260px;
+}
+
+/* ---------- Reset ringan untuk shell ---------- */
+body.nx-body{
+  margin:0;
+  background:var(--nx-bg);
+  color:var(--nx-text);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  font-size:14px;
+}
+
+.nx-app{ display:flex; min-height:100vh; }
+
+/* ---------- Sidebar ---------- */
+.nx-sidebar{
+  width:var(--nx-sidebar-w);
+  flex-shrink:0;
+  background:linear-gradient(185deg,#17162f 0%,#211f47 100%);
+  color:#cdd2e4;
+  padding:24px 16px;
+  display:flex;
+  flex-direction:column;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+}
+.nx-brand{ display:flex; align-items:center; gap:12px; padding:0 8px 20px; text-decoration:none; }
+.nx-brand .nx-logo{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--nx-accent),var(--nx-accent2));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 18px rgba(99,102,241,.5);
+  color:#fff;font-size:20px;
+}
+.nx-brand b{ color:#fff; font-size:17px; font-weight:800; line-height:1.1; display:block; }
+.nx-brand span{ display:block; font-size:11px; color:#8b90ad; font-weight:500; }
+
+.nx-navlabel{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#6a6f8c; margin:16px 10px 8px; }
+.nx-nav{ list-style:none; margin:0; padding:0; }
+.nx-nav a{
+  display:flex; align-items:center; gap:13px;
+  padding:11px 14px; border-radius:11px;
+  color:#b9bed4; text-decoration:none;
+  font-size:14.5px; font-weight:500; margin-bottom:3px;
+}
+.nx-nav a:hover{ background:rgba(255,255,255,.06); color:#fff; }
+.nx-nav a i{ font-size:19px; width:22px; text-align:center; color:#9398b8; }
+.nx-nav a .material-symbols-outlined{ font-size:21px; }
+.nx-nav a.active{
+  background:linear-gradient(90deg,var(--nx-accent),#7c6ff2);
+  color:#fff;
+  box-shadow:0 8px 18px rgba(99,102,241,.4);
+}
+.nx-nav a.active i{ color:#fff; }
+
+.nx-userbox{
+  margin-top:auto;
+  display:flex; align-items:center; gap:11px;
+  padding:12px; background:rgba(255,255,255,.06); border-radius:12px;
+}
+.nx-userbox .nx-av{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--nx-amber),var(--nx-red));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:14px;
+}
+.nx-userbox b{ color:#fff; font-size:13.5px; display:block; line-height:1.2; }
+.nx-userbox small{ color:#8b90ad; font-size:11.5px; }
+.nx-logout{
+  margin-top:10px;
+}
+.nx-logout button{
+  width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+  background:rgba(239,68,68,.14); color:#fda4a4; border:1px solid rgba(239,68,68,.25);
+  padding:10px; border-radius:11px; font-weight:600; font-size:13.5px; cursor:pointer;
+}
+.nx-logout button:hover{ background:rgba(239,68,68,.22); color:#fff; }
+
+/* ---------- Area utama ---------- */
+.nx-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+
+.nx-topbar{
+  height:72px; background:#fff; border-bottom:1px solid var(--nx-line);
+  display:flex; align-items:center; padding:0 28px; gap:18px;
+  position:sticky; top:0; z-index:20;
+}
+.nx-topbar .nx-burger{
+  display:none; background:none; border:none; font-size:20px; color:#475569; cursor:pointer;
+}
+.nx-topbar h1{ font-size:20px; font-weight:800; letter-spacing:-.02em; margin:0; }
+.nx-topbar .nx-sub{ font-size:12.5px; color:var(--nx-muted); margin-top:2px; }
+.nx-topbar .nx-right{ margin-left:auto; display:flex; align-items:center; gap:14px; }
+.nx-topbar .nx-chip{
+  display:flex; align-items:center; gap:9px;
+  background:var(--nx-bg); border:1px solid var(--nx-line); border-radius:11px;
+  padding:9px 14px; font-size:13px; font-weight:600; color:#334155;
+}
+.nx-topbar .nx-chip i{ color:var(--nx-muted); }
+
+.nx-content{ flex:1; padding:26px 28px; }
+
+/* ---------- KPI / stat cards ---------- */
+.nx-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+@media (max-width:1200px){ .nx-stats{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:640px){ .nx-stats{ grid-template-columns:1fr; } }
+.nx-stat{
+  background:var(--nx-card); border:1px solid var(--nx-line); border-radius:18px;
+  padding:20px; box-shadow:0 1px 3px rgba(16,24,40,.04);
+}
+.nx-stat .nx-ic{
+  width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  margin-bottom:14px; color:#fff; font-size:22px;
+}
+.nx-stat .nx-lbl{ font-size:13px; color:var(--nx-muted); font-weight:500; }
+.nx-stat .nx-val{ font-size:27px; font-weight:800; letter-spacing:-.02em; margin-top:4px; }
+.nx-stat .nx-delta{ font-size:12px; font-weight:600; margin-top:7px; }
+.nx-up{ color:var(--nx-green); } .nx-down{ color:var(--nx-red); }
+.nx-grad-indigo{ background:linear-gradient(135deg,#6366f1,#8b5cf6); }
+.nx-grad-blue{ background:linear-gradient(135deg,#0ea5e9,#22d3ee); }
+.nx-grad-green{ background:linear-gradient(135deg,#10b981,#34d399); }
+.nx-grad-amber{ background:linear-gradient(135deg,#f59e0b,#f43f5e); }
+
+.nx-panel{
+  background:var(--nx-card); border:1px solid var(--nx-line); border-radius:18px;
+  padding:22px; box-shadow:0 1px 3px rgba(16,24,40,.04);
+}
+.nx-panel .nx-phead{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.nx-panel .nx-phead h3{ font-size:15.5px; font-weight:700; margin:0; }
+.nx-panel .nx-phead small{ font-size:12.5px; color:var(--nx-muted); }
+
+/* ============================================================
+   Polish global ringan untuk komponen Bootstrap/AdminLTE
+   agar halaman lama ikut selaras dengan Nimbus.
+   ============================================================ */
+.nx-body .card{
+  border:1px solid var(--nx-line);
+  border-radius:16px;
+  box-shadow:0 1px 3px rgba(16,24,40,.04);
+}
+.nx-body .card-header{ border-bottom:1px solid var(--nx-line); background:transparent; border-radius:16px 16px 0 0; }
+.nx-body .small-box{ border-radius:16px; }
+
+.nx-body .btn{ border-radius:10px; font-weight:600; }
+.nx-body .btn-primary{ background:var(--nx-accent); border-color:var(--nx-accent); }
+.nx-body .btn-primary:hover{ background:#5457e5; border-color:#5457e5; }
+/* link berwarna umum (bukan tombol) */
+.nx-body a:not(.btn){ color:var(--nx-accent); }
+.nx-body a:not(.btn):hover{ color:#5457e5; }
+/* teks tombol varian solid tetap putih (override aturan link di atas) */
+.nx-body .btn-primary,
+.nx-body .btn-success,
+.nx-body .btn-danger,
+.nx-body .btn-warning,
+.nx-body .btn-info,
+.nx-body .btn-primary:hover,
+.nx-body .btn-success:hover,
+.nx-body .btn-danger:hover,
+.nx-body .btn-warning:hover,
+.nx-body .btn-info:hover{ color:#fff; }
+
+.nx-body .table thead th{
+  text-transform:uppercase; font-size:12px; letter-spacing:.03em;
+  color:var(--nx-muted); border-bottom:1px solid var(--nx-line); font-weight:700;
+}
+.nx-body .table td, .nx-body .table th{ border-top:1px solid var(--nx-line); vertical-align:middle; }
+
+.nx-body .form-control, .nx-body .custom-select{ border-radius:10px; border-color:#e6e8f0; }
+.nx-body .form-control:focus{ border-color:var(--nx-accent); box-shadow:0 0 0 .2rem rgba(99,102,241,.15); }
+
+/* ---------- Kartu & judul ---------- */
+.nx-body .card-title{ font-size:15.5px; font-weight:700; letter-spacing:-.01em; margin:0; color:var(--nx-text); }
+.nx-body .card-header{ padding:16px 20px; }
+.nx-body .card-body{ padding:20px; }
+.nx-body .card-footer{ background:transparent; border-top:1px solid var(--nx-line); border-radius:0 0 16px 16px; padding:16px 20px; }
+
+/* Netralkan varian kartu berwarna AdminLTE (card-primary/info/dll) agar
+   seragam dengan panel putih Nimbus — hilangkan header biru & border atas tebal */
+.nx-body .card.card-primary,
+.nx-body .card.card-info,
+.nx-body .card.card-success,
+.nx-body .card.card-warning,
+.nx-body .card.card-danger,
+.nx-body .card.card-secondary{ border-top:1px solid var(--nx-line); }
+.nx-body .card-primary:not(.card-outline) > .card-header,
+.nx-body .card-info:not(.card-outline) > .card-header,
+.nx-body .card-success:not(.card-outline) > .card-header,
+.nx-body .card-warning:not(.card-outline) > .card-header,
+.nx-body .card-danger:not(.card-outline) > .card-header,
+.nx-body .card-secondary:not(.card-outline) > .card-header{
+  background:transparent !important; border-bottom:1px solid var(--nx-line);
+}
+.nx-body .card-primary:not(.card-outline) > .card-header,
+.nx-body .card-info:not(.card-outline) > .card-header,
+.nx-body .card-success:not(.card-outline) > .card-header,
+.nx-body .card-warning:not(.card-outline) > .card-header,
+.nx-body .card-danger:not(.card-outline) > .card-header,
+.nx-body .card-secondary:not(.card-outline) > .card-header,
+.nx-body .card-primary:not(.card-outline) > .card-header .card-title{ color:var(--nx-text) !important; }
+
+/* Tombol "Batal"/default & input-group agar selaras */
+.nx-body .btn-default{ background:#fff; border:1px solid var(--nx-line); color:#475569; }
+.nx-body .btn-default:hover{ background:#f1f3f9; color:#334155; }
+.nx-body .input-group-text{ border:1px solid #e6e8f0; border-radius:10px; background:#f4f5f9; color:#475569; }
+
+/* ---------- Tabel ---------- */
+.nx-body .table{ margin-bottom:0; }
+.nx-body .table.table-bordered{ border:none; }
+.nx-body .table.table-bordered td, .nx-body .table.table-bordered th{ border-left:none; border-right:none; }
+.nx-body .table thead th{ border-top:none; padding:10px 12px; }
+.nx-body .table td{ padding:13px 12px; }
+.nx-body .table-striped tbody tr:nth-of-type(odd){ background:#fafbfe; }
+.nx-body .table-hover tbody tr:hover{ background:#f1f3fb; }
+.nx-body .table tfoot th{ border-top:1px solid var(--nx-line); color:var(--nx-muted); font-size:12px; text-transform:uppercase; }
+
+/* ---------- Tombol varian (selaras palet Nimbus) ---------- */
+.nx-body .btn-sm{ border-radius:9px; }
+.nx-body .btn-success{ background:var(--nx-green); border-color:var(--nx-green); }
+.nx-body .btn-danger{ background:var(--nx-red); border-color:var(--nx-red); }
+.nx-body .btn-warning{ background:var(--nx-amber); border-color:var(--nx-amber); color:#fff; }
+.nx-body .btn-warning:hover{ color:#fff; filter:brightness(.96); }
+.nx-body .btn-info{ background:var(--nx-blue); border-color:var(--nx-blue); }
+.nx-body .btn-secondary{ background:#eef0f5; border-color:#e3e6ef; color:#475569; }
+.nx-body .btn-outline-primary{ color:var(--nx-accent); border-color:var(--nx-accent); }
+.nx-body .btn + .btn{ margin-left:4px; }
+
+/* ---------- Badge ---------- */
+.nx-body .badge{ border-radius:20px; padding:5px 11px; font-weight:700; font-size:11px; }
+.nx-body .badge-success{ background:#dcfce7; color:#15803d; }
+.nx-body .badge-danger{ background:#fee2e2; color:#b91c1c; }
+.nx-body .badge-warning{ background:#fef3c7; color:#b45309; }
+.nx-body .badge-info{ background:#e0f2fe; color:#0369a1; }
+.nx-body .badge-primary{ background:#eef0ff; color:#4f46e5; }
+.nx-body .badge-secondary{ background:#eef0f5; color:#64748b; }
+
+/* ---------- Alert ---------- */
+.nx-body .alert{ border-radius:12px; border:none; }
+.nx-body .alert-danger{ background:#fee2e2; color:#b91c1c; }
+.nx-body .alert-success{ background:#dcfce7; color:#15803d; }
+.nx-body .alert-warning{ background:#fef3c7; color:#b45309; }
+.nx-body .alert-info{ background:#e0f2fe; color:#0369a1; }
+
+/* ---------- Form ---------- */
+.nx-body .form-group label, .nx-body label.form-label{ font-weight:600; font-size:13.5px; color:#334155; margin-bottom:6px; }
+.nx-body .form-control, .nx-body .custom-select{ height:calc(2.5rem + 2px); }
+.nx-body textarea.form-control{ height:auto; }
+.nx-body .form-text, .nx-body small.text-muted{ font-size:12px; }
+
+/* ---------- small-box (KPI AdminLTE) ---------- */
+.nx-body .small-box{ box-shadow:0 1px 3px rgba(16,24,40,.06); overflow:hidden; }
+.nx-body .small-box .icon{ opacity:.25; }
+
+/* ---------- DataTables controls ---------- */
+.nx-body .dataTables_wrapper .dataTables_filter input,
+.nx-body .dataTables_wrapper .dataTables_length select{
+  border:1px solid #e6e8f0; border-radius:10px; padding:6px 12px; outline:none;
+}
+.nx-body .dataTables_wrapper .dataTables_filter input:focus{ border-color:var(--nx-accent); box-shadow:0 0 0 3px rgba(99,102,241,.15); }
+.nx-body .dataTables_wrapper .dataTables_info{ color:var(--nx-muted); font-size:12.5px; padding-top:14px; }
+.nx-body .dataTables_wrapper .dataTables_paginate{ padding-top:10px; }
+.nx-body .dataTables_wrapper .dataTables_paginate .paginate_button{
+  border-radius:9px !important; border:1px solid var(--nx-line) !important; margin:0 2px; padding:5px 11px !important;
+  color:var(--nx-muted) !important; background:#fff !important;
+}
+.nx-body .dataTables_wrapper .dataTables_paginate .paginate_button.current{
+  background:var(--nx-accent) !important; border-color:var(--nx-accent) !important; color:#fff !important;
+}
+.nx-body .dataTables_wrapper .dataTables_paginate .paginate_button:hover{
+  background:#eef0ff !important; border-color:#d9ddfb !important; color:var(--nx-accent) !important;
+}
+.nx-body .dt-buttons .btn{ background:#eef0ff; border:1px solid #d9ddfb; color:var(--nx-accent); border-radius:9px; margin-right:5px; font-size:13px; }
+.nx-body .dt-buttons .btn:hover{ background:#e2e6ff; }
+
+/* ---------- Pagination (Laravel/Bootstrap) ---------- */
+.nx-body .pagination .page-link{ border-radius:9px !important; margin:0 2px; border:1px solid var(--nx-line); color:var(--nx-muted); }
+.nx-body .pagination .page-item.active .page-link{ background:var(--nx-accent); border-color:var(--nx-accent); color:#fff; }
+
+/* ---------- Select2 ---------- */
+.nx-body .select2-container--default .select2-selection--single{ border-radius:10px !important; border-color:#e6e8f0 !important; }
+
+/* Responsif: sidebar menyusut di layar kecil (dasar) */
+@media (max-width:860px){
+  .nx-sidebar{ position:fixed; z-index:50; left:0; top:0; transform:translateX(-100%); transition:transform .2s; }
+  .nx-sidebar.nx-open{ transform:translateX(0); }
+  .nx-topbar .nx-burger{ display:inline-block; }
+}

@@ -1,4 +1,5 @@
 @extends('layout.main')
+@section('page_title', 'Detail Rekap')
 @section('content')
 
 @foreach($invoices as $p)
