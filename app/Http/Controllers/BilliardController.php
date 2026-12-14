@@ -266,10 +266,13 @@ class BilliardController extends Controller
 
     public function menu($no_meja)
     {
-        //
-        return view('billiard.menu', ['no_meja' => $no_meja]);
+        // Meja dianggap aktif (sedang berjalan atau waktunya habis) selama
+        // masih ada baris rental untuk meja ini. Setelah dibayar, baris rental
+        // dihapus sehingga meja kembali kosong.
+        $rental = Rental::where('no_meja', $no_meja)->latest('id')->first();
+        $aktif = $rental && $rental->status !== 'selesai';
 
-        // return view('billiard.menu');
+        return view('billiard.menu', ['no_meja' => $no_meja, 'aktif' => $aktif]);
     }
 
     public function nonmember($no_meja)
@@ -511,6 +514,18 @@ class BilliardController extends Controller
 
     public function tambahwaktu($no_meja)
     {
+        // Tambah waktu hanya boleh untuk meja yang sedang berjalan atau yang
+        // waktunya sudah habis (baris rental masih ada). Jika meja kosong,
+        // tolak dan kembalikan ke daftar meja.
+        $rental = Rental::where('no_meja', $no_meja)->latest('id')->first();
+
+        if (!$rental || $rental->status === 'selesai') {
+            return redirect()->route('bl.index')->with(
+                'error',
+                'Meja ' . $no_meja . ' masih kosong. Tambah waktu hanya bisa dilakukan jika meja sedang berjalan atau waktunya sudah habis.'
+            );
+        }
+
         return view('billiard.tambahwaktu', compact('no_meja'));
     }
     

@@ -13,7 +13,7 @@
         <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
           <!-- Add icons to the links using the .nav-icon class
                with font-awesome or any other icon font library -->
-          @if(Auth::user()->role == "billiard")
+          @if(in_array(Auth::user()->role, ["admin", "billiard"]))
           <li class="nav-item menu-open">
             <ul class="nav nav-treeview">
               <li class="nav-item">
@@ -63,7 +63,7 @@
               </li>
             </ul>
           </li>
-          @if(Auth::user()->role == "billiard")
+          @if(in_array(Auth::user()->role, ["admin", "billiard"]))
           <li class="nav-item menu-open">
             <ul class="nav nav-treeview">
               <li class="nav-item">

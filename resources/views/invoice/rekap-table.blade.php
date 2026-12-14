@@ -4,20 +4,12 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <!-- Token Input Form -->
-            <div id="token-form" class="card-header">
-                <h3 class="card-title">Enter Access Token</h3>
-                <form id="tokenForm">
-                    @csrf
-                    <div class="form-group">
-                        <input type="password" class="form-control" id="token" name="token" autocomplete="off" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Submit</button>
-                </form>
+            <div class="card-header">
+                <h3 class="card-title">Rekap Table</h3>
             </div>
 
-            <!-- Rekap Table (Initially Hidden) -->
-            <div class="card-body" id="rekap-table-container" style="display:none;">
+            <!-- Rekap Table -->
+            <div class="card-body" id="rekap-table-container">
                 <table id="example1" class="table table-bordered table-striped">
                     <thead>
                         <tr>
@@ -32,7 +24,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                    @foreach($data as $rekap)
+                    @forelse(($data ?? []) as $rekap)
                         <tr>
                             <td>{{ \Carbon\Carbon::parse($rekap['tanggal'])->format('d-m-Y H:i:s') }}</td>
                             <td>{{ \Carbon\Carbon::parse($rekap['tanggalakhir'])->format('d-m-Y H:i:s') }}</td>
@@ -43,7 +35,11 @@
                             <td>{{ number_format($rekap['total_makanan']) }}</td>
                             <td>{{ number_format($rekap['total']) }}</td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="8" class="text-center">Tidak ada data.</td>
+                        </tr>
+                    @endforelse
                     </tbody>
                     <tfoot>
                         <tr>
@@ -60,43 +56,8 @@
                 </table>
             </div>
 
-            <!-- Loading Spinner (Initially Hidden) -->
-            <div id="loading" style="display: none; text-align: center; padding: 20px;">
-                <div class="spinner-border" role="status">
-                    <span class="sr-only">Loading...</span>
-                </div>
-                <p>Loading...</p>
-            </div>
-
         </div>
     </div>
 </div>
-
-<script>
-    document.getElementById('tokenForm').addEventListener('submit', function (e) {
-        e.preventDefault(); // Prevent form from submitting traditionally
-
-        const token = document.getElementById('token').value;
-        const validToken = "892406"; // Define the valid token
-
-        // Show the loading spinner
-        document.getElementById('loading').style.display = 'block';
-
-        // Simulate processing
-        setTimeout(function() {
-            // Check if the token is correct
-            if (token === validToken) {
-                // Hide the token form and loading spinner, show the table
-                document.getElementById('token-form').style.display = 'none';
-                document.getElementById('loading').style.display = 'none';
-                document.getElementById('rekap-table-container').style.display = 'block';
-            } else {
-                // Hide the loading spinner and show an alert for invalid token
-                document.getElementById('loading').style.display = 'none';
-                showAlert('Error','Invalid Token! Please try again.','error');
-            }
-        }, 1000); // Simulating a 1-second delay for processing
-    });
-</script>
 
 @endsection

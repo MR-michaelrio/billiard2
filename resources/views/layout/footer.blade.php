@@ -135,39 +135,54 @@
   });
 </script> -->
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-   const loadingSpinner = document.getElementById('loading');
+  (function () {
+    const loadingSpinner = document.getElementById('loading');
+    if (!loadingSpinner) return;
 
-   // Show loading spinner on page load
-   window.addEventListener('beforeunload', function () {
-       console.log('beforeunload: showing spinner');
-       loadingSpinner.style.display = 'flex';
-   });
+    let watchdog = null;
 
-   // Show loading spinner on form submission
-   document.querySelectorAll('form').forEach(form => {
-       form.addEventListener('submit', function () {
-           console.log('form submitted: showing spinner');
-           loadingSpinner.style.display = 'flex';
-       });
-   });
+    // Failsafe: apa pun yang terjadi, spinner otomatis hilang setelah 20 detik
+    // supaya tidak pernah "stuck" selamanya.
+    function showLoading() {
+      loadingSpinner.style.display = 'flex';
+      clearTimeout(watchdog);
+      watchdog = setTimeout(hideLoading, 20000);
+    }
+    function hideLoading() {
+      clearTimeout(watchdog);
+      loadingSpinner.style.display = 'none';
+    }
 
-   // Hide loading spinner after page has loaded completely
-   window.addEventListener('load', function () {
-       console.log('page load: hiding spinner');
-       loadingSpinner.style.display = 'none';
-   });
-  });
+    // Dipakai juga oleh halaman lain (mis. produk/index) agar seragam.
+    window.showLoading = showLoading;
+    window.hideLoading = hideLoading;
 
-  // For handling AJAX requests using jQuery
-  $(document).ajaxStart(function() {
-      console.log('AJAX request started: showing spinner');
-      $('#loading').show();
-  }).ajaxStop(function() {
-      console.log('AJAX request completed: hiding spinner');
-      $('#loading').hide();
-  });
+    // Pastikan tersembunyi saat halaman siap.
+    hideLoading();
 
+    // Tampilkan saat pindah halaman (navigasi sungguhan) & saat submit form.
+    window.addEventListener('beforeunload', showLoading);
+    document.querySelectorAll('form').forEach(function (form) {
+      form.addEventListener('submit', showLoading);
+    });
+
+    // Sembunyikan setelah halaman selesai dimuat.
+    window.addEventListener('load', hideLoading);
+
+    // PENTING: tombol Back/Forward memulihkan halaman dari bfcache tanpa
+    // memicu 'load', sehingga spinner bisa stuck. 'pageshow' menanganinya.
+    window.addEventListener('pageshow', hideLoading);
+
+    // Jika navigasi dibatalkan dan tab kembali terlihat, sembunyikan juga.
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) hideLoading();
+    });
+
+    // jQuery AJAX (kalau ada).
+    if (window.jQuery) {
+      jQuery(document).ajaxStart(showLoading).ajaxStop(hideLoading);
+    }
+  })();
 </script>
 <script>
   // window.alert = function(message) {
@@ -186,6 +201,16 @@
         confirmButtonText: 'OK'
     });
 }
+
+  // Tampilkan flash message dari server (session)
+  document.addEventListener('DOMContentLoaded', function () {
+    @if(session('error'))
+      showAlert('Perhatian', @json(session('error')), 'warning');
+    @endif
+    @if(session('success'))
+      showAlert('Berhasil', @json(session('success')), 'success');
+    @endif
+  });
 
 </script>
 </body>

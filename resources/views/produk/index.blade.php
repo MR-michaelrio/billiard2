@@ -127,9 +127,13 @@
 
     function myFunction() {
         const saveButton = document.getElementById('save-button');
+        const select = document.getElementById("id_table");
 
-        var x = document.getElementById("id_table").value;
-        if (x > 0) {
+        // Tampilkan tombol "Simpan" jika yang dipilih adalah sebuah meja nyata.
+        // Opsi pertama (indeks 0) adalah placeholder walk-in "0"; opsi meja
+        // selalu setelahnya, berapa pun nilai id_player-nya (angka maupun
+        // id member seperti "M123").
+        if (select.selectedIndex > 0) {
             saveButton.style.display = 'inline-block';
         } else {
             saveButton.style.display = 'none';
@@ -192,7 +196,7 @@
 
         // Event listener for the submit-button to handle order submission and redirect
         document.getElementById('submit-button').addEventListener('click',async function () {
-            document.getElementById('loading').style.display = 'flex';
+            showLoading();
 
             const idTable = document.getElementById('id_table').value;
             fetch('{{ route("orders.store") }}', {
@@ -208,7 +212,7 @@
                 })
                 .then(response => response.json()) // Tambahkan ini untuk memproses body respons ke JSON
                 .then((data) => {
-                    document.getElementById('loading').style.display = 'none';
+                    hideLoading();
                     console.log("Response received:", data);
 
                     if (data.success) {
@@ -231,6 +235,7 @@
                     }
                 })
                 .catch(error => {
+                    hideLoading();
                     console.error('Error:', error);
                     alert('There was an error submitting the order. Please check the console for more details.');
                 });
@@ -238,8 +243,8 @@
         });
 
         document.getElementById('save-button').addEventListener('click', function() {
-   
-            document.getElementById('loading').style.display = 'flex';
+
+            showLoading();
 
             const idTable = document.getElementById('id_table').value;
             fetch('{{ route("orders.store3") }}', {
@@ -253,7 +258,7 @@
             .then(response => response.json())
             .then(data => {
                 // Hide the spinner
-                document.getElementById('loading').style.display = 'none';
+                hideLoading();
 
                 if (data.success) {
                     showAlert('Success', 'Order submitted successfully', 'success')
@@ -265,8 +270,8 @@
             })
             .catch(error => {
                 console.error('Error:', error);
-                // Hide the spinner in case of an easdrror
-                document.getElementById('loading').style.display = 'none';
+                // Hide the spinner in case of an error
+                hideLoading();
                 alert('There was an error saving the order. Please check the console for more details.');
             });
         });
