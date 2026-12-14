@@ -70,6 +70,9 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('bl', BilliardController::class);
    
     Route::get('bl/menu/{id}', [BilliardController::class, 'menu'])->name('bl.menu');
+    // Sewa cepat: cari nama + langsung pilih paket (1 langkah)
+    Route::get('bl/sewa/{id}', [BilliardController::class, 'sewa'])->name('bl.sewa');
+    Route::post('bl/sewa/store', [BilliardController::class, 'storesewa'])->name('bl.storesewa');
     Route::get('bl/nonmember/{id}', [BilliardController::class, 'nonmember'])->name('bl.nonmember');
     Route::get('/print', [BilliardController::class, 'print']);
 

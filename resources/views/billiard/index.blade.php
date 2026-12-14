@@ -76,6 +76,7 @@
             <div class="col-6 col-md-4 col-lg-3">
                 <a href="#" class="menu-link meja-link"
                    data-nomor-meja="{{ $mi['nomor_meja'] }}"
+                   data-idle="{{ $isIdle ? 1 : 0 }}"
                    data-status="{{ $st }}">
                     <div class="card {{ $stClass }}">
                         <div class="card-body">
@@ -142,8 +143,15 @@
 
                 const nomorMeja = this.getAttribute('data-nomor-meja');
                 const status = this.getAttribute('data-status');
-                let lamaMain = '00:00:00';
+                const isIdle = this.getAttribute('data-idle') === '1';
 
+                // Meja kosong -> layar sewa cepat (cari nama + pilih paket).
+                if (isIdle) {
+                    window.location.href = `/bl/sewa/${nomorMeja}`;
+                    return;
+                }
+
+                let lamaMain = '00:00:00';
                 if (status === 'lanjut' || status === 'tambahanlanjut') {
                     lamaMain = this.querySelector('.stopwatch').innerText;
                 }

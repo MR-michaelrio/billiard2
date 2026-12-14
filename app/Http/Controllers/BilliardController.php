@@ -286,6 +286,70 @@ class BilliardController extends Controller
         return view('billiard.menu', ['no_meja' => $no_meja, 'aktif' => $aktif]);
     }
 
+    /**
+     * Layar sewa cepat (1 langkah): cari nama + langsung pilih paket.
+     */
+    public function sewa($no_meja)
+    {
+        $paket = Paket::orderBy('jam', 'asc')->get();
+        return view('billiard.sewa', compact('no_meja', 'paket'));
+    }
+
+    /**
+     * Simpan sewa dari layar cepat. Durasi & harga mengikuti paket yang dipilih.
+     * lama_waktu disimpan sama persis dengan paket->jam agar stop() mencocokkan
+     * harga paket secara otomatis.
+     */
+    public function storesewa(Request $request)
+    {
+        $request->validate([
+            'no_meja'  => 'required',
+            'nama'     => 'required|string|max:255',
+            'id_paket' => 'required',
+        ]);
+
+        $paket = Paket::where('id_paket', $request->id_paket)->firstOrFail();
+        $jam   = $paket->jam; // format "HH:MM:SS"
+
+        [$h, $m, $s] = array_map('intval', array_pad(explode(':', $jam), 3, '0'));
+
+        $tanggalMain = Carbon::now('Asia/Jakarta');
+        $waktuAkhir  = (clone $tanggalMain)
+            ->addHours($h)->addMinutes($m)->addSeconds($s)
+            ->format('Y-m-d H:i:s');
+
+        $id_non    = rand(1, 1000000000);
+        $nonMember = NonMember::create([
+            'id'      => $id_non,
+            'nama'    => $request->nama,
+            'no_telp' => $request->no_telp,
+        ]);
+
+        $rental = Rental::create([
+            'id_player'   => $nonMember->id,
+            'lama_waktu'  => $jam,
+            'waktu_mulai' => $tanggalMain,
+            'waktu_akhir' => $waktuAkhir,
+            'no_meja'     => $request->no_meja,
+            'status'      => 'baru',
+        ]);
+
+        $payload = [
+            'nomor_meja'  => $request->no_meja,
+            'status'      => 'jalan',
+            'waktu_mulai' => $rental->waktu_mulai,
+            'waktu_akhir' => $waktuAkhir,
+            'lama_waktu'  => $jam,
+        ];
+        try {
+            Http::post('http://127.0.0.1:3001/meja/update', $payload);
+        } catch (\Exception $e) {
+            \Log::error("Gagal kirim socket update: " . $e->getMessage());
+        }
+
+        return redirect()->route('bl.index');
+    }
+
     public function nonmember($no_meja)
     {
         //
