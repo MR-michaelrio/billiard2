@@ -82,7 +82,6 @@
                             <div class="meja-head">
                                 <div>
                                     <div class="meja-no">Meja {{ $mi['nomor_meja'] }}</div>
-                                    <div class="meja-type">Meja billiard</div>
                                 </div>
                                 <span class="meja-pill {{ $pillClass }}">{{ $pill }}</span>
                             </div>
