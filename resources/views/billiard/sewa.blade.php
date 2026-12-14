@@ -9,10 +9,6 @@
     .sw-field label{ display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--nx-muted); margin-bottom:7px; }
     .sw-field input[type=text]{ width:100%; border:1px solid var(--nx-line); border-radius:11px; padding:12px 14px; font-size:14.5px; color:#1f2430; background:#fff; }
     .sw-field input[type=text]:focus{ outline:none; border-color:var(--nx-accent); box-shadow:0 0 0 3px rgba(99,102,241,.15); }
-    #nama-list{ position:absolute; z-index:20; left:0; right:0; top:100%; margin-top:4px; background:#fff; border:1px solid var(--nx-line); border-radius:11px; box-shadow:0 12px 26px rgba(16,24,40,.12); overflow:hidden; display:none; }
-    #nama-list .list-group-item{ display:block; padding:10px 14px; font-size:14px; color:#1f2430; text-decoration:none; border:none; border-bottom:1px solid var(--nx-line); cursor:pointer; }
-    #nama-list .list-group-item:last-child{ border-bottom:none; }
-    #nama-list .list-group-item:hover{ background:#f3f4f8; }
 
     .sw-sub{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--nx-muted); margin:22px 0 12px; }
     .pk-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
@@ -42,8 +38,7 @@
         <div class="sw-card">
             <div class="sw-field">
                 <label for="nama">Nama Pelanggan</label>
-                <input type="text" id="nama" name="nama" placeholder="Ketik untuk cari nama…" autocomplete="off" required>
-                <div id="nama-list" class="list-group"></div>
+                <input type="text" id="nama" name="nama" placeholder="Nama pelanggan" autocomplete="off" required>
             </div>
 
             <div class="sw-field" style="margin-bottom:0;">
@@ -82,52 +77,17 @@
     </form>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-$(document).ready(function () {
-    // --- Autocomplete nama ---
-    $('#nama').on('keyup', function () {
-        var query = $(this).val();
-        if (query.length > 1) {
-            $.ajax({
-                url: "{{ route('search.names') }}",
-                type: "GET",
-                data: { term: query },
-                success: function (data) {
-                    $('#nama-list').empty();
-                    $.each(data, function (index, item) {
-                        $('#nama-list').append(
-                            '<a href="#" class="list-group-item list-group-item-action" data-telp="' +
-                            (item.no_telp || '') + '">' + item.nama + '</a>'
-                        );
-                    });
-                    if (data.length) { $('#nama-list').show(); } else { $('#nama-list').hide(); }
-                }
-            });
-        } else {
-            $('#nama-list').empty().hide();
-        }
-    });
-
-    $('#nama-list').on('click', 'a', function (e) {
-        e.preventDefault();
-        $('#nama').val($(this).text());
-        $('#No_Telp').val($(this).data('telp'));
-        $('#nama-list').empty().hide();
-    });
-
-    $(document).on('click', function (event) {
-        if (!$(event.target).closest('#nama').length && !$(event.target).closest('#nama-list').length) {
-            $('#nama-list').empty().hide();
-        }
-    });
-
+document.addEventListener('DOMContentLoaded', function () {
     // --- Pilih paket ---
-    $('.pk').on('click', function () {
-        $('.pk').removeClass('sel');
-        $(this).addClass('sel');
-        $('#id_paket').val($(this).data('id'));
-        $('#btnMulai').prop('disabled', false);
+    var cards = document.querySelectorAll('.pk');
+    cards.forEach(function (card) {
+        card.addEventListener('click', function () {
+            cards.forEach(function (c) { c.classList.remove('sel'); });
+            card.classList.add('sel');
+            document.getElementById('id_paket').value = card.getAttribute('data-id');
+            document.getElementById('btnMulai').disabled = false;
+        });
     });
 });
 </script>
