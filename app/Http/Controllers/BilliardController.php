@@ -296,6 +296,26 @@ class BilliardController extends Controller
     }
 
     /**
+     * Kirim update realtime ke server socket (Node) bila dikonfigurasi.
+     * Mode offline/standalone (config realtime.push_url kosong) = dilewati,
+     * tanpa panggilan jaringan. Kegagalan tidak pernah menggagalkan transaksi.
+     */
+    private function pushRealtime(string $path, array $payload): void
+    {
+        $base = rtrim((string) config('realtime.push_url', ''), '/');
+        if ($base === '') {
+            return; // offline: tidak ada ketergantungan Node
+        }
+
+        try {
+            Http::timeout((float) config('realtime.timeout', 0.5))
+                ->post($base . '/' . ltrim($path, '/'), $payload);
+        } catch (\Throwable $e) {
+            \Log::warning('Realtime push gagal: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Simpan sewa dari layar cepat. Durasi & harga mengikuti paket yang dipilih.
      * lama_waktu disimpan sama persis dengan paket->jam agar stop() mencocokkan
      * harga paket secara otomatis.
@@ -341,11 +361,7 @@ class BilliardController extends Controller
             'waktu_akhir' => $waktuAkhir,
             'lama_waktu'  => $jam,
         ];
-        try {
-            Http::post('http://127.0.0.1:3001/meja/update', $payload);
-        } catch (\Exception $e) {
-            \Log::error("Gagal kirim socket update: " . $e->getMessage());
-        }
+        $this->pushRealtime('meja/update', $payload);
 
         return redirect()->route('bl.index');
     }
@@ -549,18 +565,14 @@ class BilliardController extends Controller
                 'harga_cafe'  => $total_makanan,
             ]);
 
-            // Emit ke WebSocket
-            try {
-                Http::post("http://127.0.0.1:3001/emit", [
-                    "event" => "mejaUpdate",
-                    "data" => [
-                        "nomor_meja" => $no_meja,
-                        "status" => "closed"
-                    ]
-                ]);
-            } catch (\Exception $e) {
-                \Log::error("Gagal kirim ke WebSocket: " . $e->getMessage());
-            }
+            // Emit ke server realtime (dilewati pada mode offline)
+            $this->pushRealtime('emit', [
+                'event' => 'mejaUpdate',
+                'data'  => [
+                    'nomor_meja' => $no_meja,
+                    'status'     => 'closed',
+                ],
+            ]);
 
             return response()->json([
                 'success' => true,
@@ -717,11 +729,7 @@ class BilliardController extends Controller
             'status' => 'lanjut',
             'start_time' => $tanggalMain->toDateTimeString()
         ];
-        try {
-            Http::post('http://127.0.0.1:3001/meja/update', $payload);
-        } catch (\Exception $e) {
-            \Log::error("Gagal kirim socket update: " . $e->getMessage());
-        }
+        $this->pushRealtime('meja/update', $payload);
         return redirect()->route('bl.index');
     }
     public function storenonmember2(Request $request)//perwaktu
@@ -792,11 +800,7 @@ class BilliardController extends Controller
             'waktu_akhir' => $waktuAkhir,
             'lama_waktu' => $request->lama_waktu
         ];
-        try {
-            Http::post('http://127.0.0.1:3001/meja/update', $payload);
-        } catch (\Exception $e) {
-            \Log::error("Gagal kirim socket update: " . $e->getMessage());
-        }
+        $this->pushRealtime('meja/update', $payload);
         return redirect()->route('bl.index');
     }
     public function menunonmember($no_meja)
@@ -1327,13 +1331,18 @@ class BilliardController extends Controller
 
     public function rekapbulan()
     {
-        $rekaps = Invoice::selectRaw('YEAR(created_at) as year, MONTH(created_at) as month')
-        ->groupBy('year', 'month')
-        ->orderBy('year', 'asc')
-        ->orderBy('month', 'asc')
-        ->get();
-        // return $rekaps;
-        return view('invoice.rekap-bulan',compact('rekaps'));
+        // Dikelompokkan per tahun-bulan di sisi PHP agar portable (MySQL & SQLite).
+        $rekaps = Invoice::whereNotNull('created_at')
+            ->get(['created_at'])
+            ->groupBy(fn ($inv) => $inv->created_at->format('Y-m'))
+            ->map(function ($group, $key) {
+                [$year, $month] = explode('-', $key);
+                return (object) ['year' => (int) $year, 'month' => (int) $month];
+            })
+            ->sortBy(fn ($r) => sprintf('%04d-%02d', $r->year, $r->month))
+            ->values();
+
+        return view('invoice.rekap-bulan', compact('rekaps'));
     }
 
     public function rekapdetailbulan($bulan)
@@ -1344,7 +1353,7 @@ class BilliardController extends Controller
         // Mengambil data invoice dengan join ke rental_invoice menggunakan LEFT JOIN
         $rekaps = DB::table('invoice')
             ->leftJoin('rental_invoice', 'invoice.id_rental', '=', 'rental_invoice.id_rental')
-            ->where(DB::raw('MONTH(invoice.created_at)'), $bulan)
+            ->whereMonth('invoice.created_at', $bulan)
             ->select(
                 'invoice.*', // Data dari tabel invoice
                 'rental_invoice.lama_waktu', // Data dari rental_invoice

@@ -11,6 +11,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\BackupController;
 
 use App\Models\RentalInvoice;
 use App\Models\Rental;
@@ -148,4 +149,8 @@ Route::middleware(['auth'])->group(function () {
     //pengaturan umum (hanya admin, dicek di controller)
     Route::get('/pengaturan', [SettingController::class, 'index'])->name('settings.index');
     Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
+
+    //backup & restore data (hanya admin, dicek di controller)
+    Route::get('/pengaturan/backup', [BackupController::class, 'backup'])->name('settings.backup');
+    Route::post('/pengaturan/restore', [BackupController::class, 'restore'])->name('settings.restore');
 });
